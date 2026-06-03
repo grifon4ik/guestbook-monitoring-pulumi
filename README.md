@@ -48,7 +48,7 @@ After `pulumi up` and before port-forward to Guestbook/Grafana, runs `scripts/ve
 
 1. Finds the Prometheus service in namespace `monitoring`
 2. Opens a temporary port-forward to Prometheus on `localhost:9090`
-3. Executes PromQL: `kube_pod_info{namespace="guestbook"}`
+3. Waits for the Prometheus API, then retries PromQL `kube_pod_info{namespace="guestbook"}` for up to **3 minutes** (scrape lag after deploy is normal)
 4. Passes if at least one time series is returned (expected: 5 pods)
 
 This confirms that Prometheus collects Guestbook workload metrics — not HTTP request rates from the app itself.
@@ -74,9 +74,10 @@ bash scripts/check-prerequisites.sh
 ```
 
 Open in browser:
-   - Guestbook: <http://localhost:8080>
-   - Grafana: <http://localhost:3000> (`admin` / `admin123`)
-   - Dashboard: **Guestbook Kubernetes Overview**
+
+- Guestbook: <http://localhost:8080>
+- Grafana: <http://localhost:3000> (`admin` / `admin123`)
+- Dashboard: **Guestbook Kubernetes Overview**
 
 ### Other commands
 
@@ -611,7 +612,7 @@ Then retry:
 
 ### Grafana dashboard shows "No data"
 
-1. Wait 1–2 minutes after deploy for Prometheus scrape intervals to populate
+1. After a fresh deploy, metrics can take 1–3 minutes to appear; `./scripts/verify.sh` retries automatically
 2. Verify PromQL queries return data in Prometheus UI (Step 2 above)
 3. Check the Grafana datasource URL:
 
