@@ -1,0 +1,6 @@
+name: guestbook-monitoring-pulumi
+description: Pulumi Kubernetes Guestbook with Prometheus and Grafana monitoring
+runtime:
+  name: nodejs
+  options:
+    typescript: true
